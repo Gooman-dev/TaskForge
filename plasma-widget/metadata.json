@@ -13,7 +13,7 @@
         "Id": "thepiou.plasma.todo",
         "License": "MIT",
         "Name": "TaskForge",
-        "Version": "1.1.0",
+        "Version": "1.2.0",
         "Website": "https://github.com/Gooman-dev/TaskForge"
     },
     "KPackageStructure": "Plasma/Applet",

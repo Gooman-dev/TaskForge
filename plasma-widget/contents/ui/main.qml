@@ -672,19 +672,42 @@ PlasmoidItem {
                     spacing: Kirigami.Units.smallSpacing
                     QQC2.Button {
                         Layout.fillWidth: true
+                        text: "New Plan"
+                        icon.name: "document-new"
+                        highlighted: true
+                        onClicked: transferPanel.copyAiTemplate()
+                        hoverEnabled: true
+                        QQC2.ToolTip.visible: hovered
+                        QQC2.ToolTip.delay: 450
+                        QQC2.ToolTip.text: "Copy a blank AI template.\nPaste it with your raw tasks into an AI to create a new plan."
+                    }
+                    QQC2.Button {
+                        Layout.fillWidth: true
                         text: "Sync"
                         icon.name: "document-open"
                         onClicked: transferPanel.openFileSync()
+                        hoverEnabled: true
+                        QQC2.ToolTip.visible: hovered
+                        QQC2.ToolTip.delay: 450
+                        QQC2.ToolTip.text: "Import an updated JSON plan.\nPreview changes before replacing your tasks."
                     }
                     QQC2.Button {
                         Layout.fillWidth: true
                         text: "Export"
                         icon.name: "document-export"
                         onClicked: transferPanel.openFileExport()
+                        hoverEnabled: true
+                        QQC2.ToolTip.visible: hovered
+                        QQC2.ToolTip.delay: 450
+                        QQC2.ToolTip.text: "Save your current plan as JSON.\nBack it up or share it with an AI."
                     }
                     QQC2.ToolButton {
                         icon.name: "application-menu"
                         onClicked: actionsMenu.open()
+                        hoverEnabled: true
+                        QQC2.ToolTip.visible: hovered && !actionsMenu.opened
+                        QQC2.ToolTip.delay: 450
+                        QQC2.ToolTip.text: "More actions: projects, context, bulk add and restore."
                         QQC2.Menu {
                             id: actionsMenu
                             y: parent.height
@@ -957,7 +980,8 @@ PlasmoidItem {
                 try {
                     var p = Storage.previewSync(transferInput.text)
                     plan = p
-                    transferStatus.text = "Keep: " + p.unchanged + " | Update: " + p.changed +
+                    transferStatus.text = (p.newPlan ? "NEW PLAN: all existing tasks, projects and context will be replaced.\n" : "") +
+                        "Keep: " + p.unchanged + " | Update: " + p.changed +
                         " | New: " + p.added + "\nRemove completed: " + p.completed +
                         " | Remove pending: " + p.omitted + "\nFinal tasks: " + p.tasks.length +
                         (p.metaChanged ? "\nProject/context metadata will be updated." : "") +
@@ -1053,6 +1077,21 @@ PlasmoidItem {
                 currentFolder: StandardPaths.writableLocation(StandardPaths.DownloadLocation)
                 onAccepted: transferPanel.saveSelectedFile(selectedFile)
                 onRejected: transferPanel.visible = false
+            }
+
+            function copyAiTemplate() {
+                finishReader()
+                contextPanel.visible = false
+                mode = "export"
+                plan = null
+                visible = true
+                try {
+                    transferInput.text = Storage.exportAiTemplate()
+                    transferInput.selectAll()
+                    transferInput.copy()
+                    visible = false
+                    root.showNotice("Blank AI template copied. Paste it with your task list into an assistant.")
+                } catch (e) { transferStatus.text = String(e) }
             }
 
             function openFileExport() {

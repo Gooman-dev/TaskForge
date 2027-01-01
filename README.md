@@ -40,6 +40,12 @@ Right-click the desktop or panel, open **Add Widgets**, search for **TaskForge**
 - Use the optional estimate field when adding tasks. Start a timer with its play control; the timer menu lets you edit, reset or remove it. Only one task timer runs at a time.
 - Use **Edit context** to describe your broader goals. This context and project descriptions travel with the JSON plan.
 
+### Start a new plan with AI
+
+Choose **New Plan** in the main toolbar to copy the AI template. Paste the blank JSON and your raw task list or goals into an assistant of your choice. The template contains built-in instructions and no existing task data. Ask the assistant to create a complete JSON plan with projects, priorities, dependencies and estimates.
+
+Save the result as JSON and open **Sync**, or paste it using **Paste JSON**. A new plan replaces all previous tasks, project metadata and context only after you preview and click Apply Sync. Export your existing plan first if you want to keep it. The blank template itself cannot be imported accidentally.
+
 ## JSON export and sync
 
 Select **Export** to save a plan as a JSON file. The export includes a workflow explanation for a person or assistant that receives it. Keep a copy outside the repository.

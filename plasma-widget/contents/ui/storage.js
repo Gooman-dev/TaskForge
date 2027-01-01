@@ -218,6 +218,21 @@ function exportSync(defaultProjects) {
     return JSON.stringify(out, null, 2)
 }
 
+// This template is generated without reading the database or exposing any existing plan.
+function exportAiTemplate() {
+    var instructions = exportInstructions()
+    instructions.purpose = "Blank TaskForge planning template. Create a new structured plan from the user's raw task list and goals."
+    instructions.default_action = "If the user supplies tasks, organize them into projects and actionable subtasks. If the user supplies no tasks, ask for their raw list, goals, constraints and priorities."
+    instructions.new_plan = "Return the entire populated JSON, set plan_kind to new (not template), keep version 1 and set total to tasks.length. Set all task IDs to null and completed to false. Keep task_timers empty. Do not include example tasks unless the user asks for them. The new plan replaces the previous tasks, projects and context when the user applies Sync."
+    instructions.organize = "Group related tasks into meaningful projects, break large tasks into actionable subtasks, order them by dependencies and importance. Assign realistic approximate durations when useful, and use P0 urgent, P1 high, P2 medium, P3 low. Do not make up user goals or mark tasks complete. Ask questions if essential; otherwise state assumptions briefly."
+    instructions.task_ids = "All tasks in a newly created plan must use id:null. TaskForge assigns actual IDs when imported."
+    instructions.response = "Provide a complete valid JSON file if supported; otherwise return one complete copyable JSON code block. Include a short summary of your assumptions and the task count. Preserve the user's language. Remove the blank template marker by setting plan_kind to new."
+    instructions.example = {projects:{"01":"Website"}, project_details:{"01":{description:"Publish a simple portfolio.", priority:1, order:1}}, tasks:[{id:null,title:"[P1] 01.01 — Draft homepage — 30 min",completed:false,created_at:null}]}
+    return JSON.stringify({version:1, plan_kind:"template", total:0, workflow:instructions,
+                           context:{name:"",description:""}, projects:{}, project_details:{},
+                           task_timers:{}, tasks:[]},null,2)
+}
+
 function buildSyncPlan(raw, state) {
     var input
     try { input = JSON.parse(raw) } catch (e) { throw new Error("Invalid JSON. Paste the complete export.") }
@@ -225,7 +240,13 @@ function buildSyncPlan(raw, state) {
         throw new Error("Expected version 1 and a tasks array.")
     if (input.total !== undefined && input.total !== input.tasks.length)
         throw new Error("The total does not match the number of tasks.")
-    var names = Object.assign({}, state.projects)
+    if (input.plan_kind === "template")
+        throw new Error("This is a blank AI template. Ask an assistant to create a plan before importing it.")
+    var newPlan = input.plan_kind === "new"
+    if (newPlan && (input.total !== input.tasks.length || input.tasks.length === 0 ||
+                    input.projects === undefined || input.project_details === undefined || input.context === undefined))
+        throw new Error("A new plan must contain tasks, a matching total, projects, project_details and context.")
+    var names = newPlan ? {} : Object.assign({}, state.projects)
     if (input.projects !== undefined) {
         if (!input.projects || typeof input.projects !== "object" || Array.isArray(input.projects))
             throw new Error("Invalid project names.")
@@ -237,7 +258,7 @@ function buildSyncPlan(raw, state) {
         })
     }
     var context = input.context === undefined ? state.context : contextValue(input.context)
-    var details = Object.assign({}, state.project_details)
+    var details = newPlan ? {} : Object.assign({}, state.project_details)
     if (input.project_details !== undefined) {
         if (!input.project_details || typeof input.project_details !== "object" || Array.isArray(input.project_details))
             throw new Error("Invalid project details.")
@@ -264,6 +285,8 @@ function buildSyncPlan(raw, state) {
         if (t.completed !== undefined && typeof t.completed !== "boolean")
             throw new Error("Invalid completed flag on task " + (i + 1))
         var existing = null
+        if (newPlan && (t.id !== null || t.completed === true))
+            throw new Error("New plans must use id:null and contain only pending tasks.")
         if (t.id !== null && t.id !== undefined) {
             if (typeof t.id !== "number" || t.id <= 0 || Math.floor(t.id) !== t.id || !old[t.id])
                 throw new Error("Unknown task ID " + t.id + ". Use null for new tasks.")
@@ -280,6 +303,8 @@ function buildSyncPlan(raw, state) {
         result.push({id: existing ? existing.id : null, title: t.title.trim(),
                      completed: false, created_at: existing ? existing.created_at : null})
     })
+    if (newPlan && result.length === 0)
+        throw new Error("A new plan must contain at least one pending task.")
     state.tasks.forEach(function(t) {
         if (retained[t.id]) return
         var incomingCompleted = input.tasks.some(function(x) { return x.id === t.id && x.completed === true })
@@ -287,7 +312,7 @@ function buildSyncPlan(raw, state) {
         else omitted++
     })
     return {before: JSON.stringify(state), tasks: result, projects: names,
-            context: context, project_details: details, metaChanged: metaChanged,
+            context: context, project_details: details, metaChanged: metaChanged, newPlan: newPlan,
             added: added, changed: changed, unchanged: unchanged, completed: completed, omitted: omitted}
 }
 
