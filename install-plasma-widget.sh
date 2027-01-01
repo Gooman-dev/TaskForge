@@ -1,54 +1,27 @@
-#!/bin/bash
+#!/usr/bin/env bash
+set -euo pipefail
 
-# Script d'installation du widget Plasma To Do
+widget_id="thepiou.plasma.todo"
+package_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)/plasma-widget"
 
-WIDGET_NAME="thepiou.plasma.todo"
-WIDGET_DIR="plasma-widget"
-
-echo "==================================="
-echo "Installation du widget To Do"
-echo "==================================="
-echo ""
-
-# Vérifier que le dossier du widget existe
-if [ ! -d "$WIDGET_DIR" ]; then
-    echo "❌ Erreur: Le dossier $WIDGET_DIR n'existe pas"
+if ! command -v kpackagetool6 >/dev/null 2>&1; then
+    printf '%s\n' "TaskForge requires KDE Plasma 6 and kpackagetool6." >&2
+    exit 1
+fi
+if [[ ! -f "$package_dir/metadata.json" ]]; then
+    printf '%s\n' "Widget package not found: $package_dir" >&2
+    exit 1
+fi
+if ! command -v python3 >/dev/null 2>&1; then
+    printf '%s\n' "Python 3 is needed for JSON file operations and timer notifications." >&2
     exit 1
 fi
 
-# Vérifier que kpackagetool6 est installé
-if ! command -v kpackagetool6 &> /dev/null; then
-    echo "❌ Erreur: kpackagetool6 n'est pas installé"
-    echo "Installez-le avec: sudo pacman -S plasma-framework (Arch) ou sudo apt install plasma-framework (Debian/Ubuntu)"
-    exit 1
-fi
-
-# Désinstaller le widget s'il existe déjà
-echo "🔍 Vérification d'une installation existante..."
-if kpackagetool6 --type=Plasma/Applet --show="$WIDGET_NAME" &> /dev/null; then
-    echo "⚠️  Widget déjà installé, désinstallation..."
-    kpackagetool6 --type=Plasma/Applet --remove="$WIDGET_NAME"
-fi
-
-# Installer le widget
-echo "📦 Installation du widget..."
-kpackagetool6 --type=Plasma/Applet --install "$WIDGET_DIR"
-
-if [ $? -eq 0 ]; then
-    echo ""
-    echo "✅ Widget installé avec succès!"
-    echo ""
-    echo "Pour l'utiliser:"
-    echo "1. Clic droit sur le bureau ou le panneau"
-    echo "2. Sélectionnez 'Ajouter des widgets...'"
-    echo "3. Recherchez 'To Do'"
-    echo "4. Glissez-déposez le widget sur votre bureau ou panneau"
-    echo ""
-    echo "Pour désinstaller:"
-    echo "  kpackagetool6 --type=Plasma/Applet --remove=$WIDGET_NAME"
-    echo ""
+if kpackagetool6 --type=Plasma/Applet --show="$widget_id" >/dev/null 2>&1; then
+    printf '%s\n' "Upgrading TaskForge (existing widget data is not explicitly removed)..."
+    kpackagetool6 --type=Plasma/Applet --upgrade "$package_dir"
 else
-    echo ""
-    echo "❌ Erreur lors de l'installation"
-    exit 1
+    printf '%s\n' "Installing TaskForge..."
+    kpackagetool6 --type=Plasma/Applet --install "$package_dir"
 fi
+printf '%s\n' "TaskForge installed. Search for TaskForge in Add Widgets." "If the widget does not refresh, sign out and back in."

@@ -34,3 +34,16 @@ venv/
 # KDE/Plasma development
 *.plasmoid
 plasma-widget.tar.gz
+
+# Local backups and private task data
+/.before-*/
+*.before-*
+*.upgrade-tmp
+*.sqlite
+*.sqlite3
+*.db
+*.db-wal
+*.db-shm
+task-plan*.json
+/.private/
+/*.json

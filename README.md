@@ -1,139 +1,71 @@
-# To Do - Plasma Widget
+# TaskForge
 
-A simple and elegant task manager widget for KDE Plasma 6.
+A local-first project and task manager for KDE Plasma 6. Start with a simple to-do list, organize it into projects, and track work with estimated times and countdowns directly on your desktop.
 
-![](/screenshot.png)
-
-![License](https://img.shields.io/badge/license-MIT-blue.svg)
-![Plasma](https://img.shields.io/badge/Plasma-6.0+-blue.svg)
+TaskForge extends [Todo by ThePiou](https://github.com/miradozk/todo-by-thepiou) by miradozk. It retains the original MIT license and package identifier.
 
 ## Features
 
-- **Quick task management** - Add, complete, and delete tasks easily
-- **Smart filtering** - View all, active, or completed tasks
-- **Badge counter** - Shows number of incomplete tasks on panel icon
-- **Synchronized data** - All widget instances share the same task list
-- **Date grouping** - Tasks organized by Today, Yesterday, and older dates
-- **System integration** - Uses Plasma's native styling and colors
-
-## Screenshots
-
-<!-- Add screenshots here -->
-
-## Installation
-
-### Method 1: Using the install script
-
-1. Clone this repository:
-```bash
-git clone https://github.com/miradozk/todo-by-thepiou.git
-cd todo-by-thepiou
-```
-
-2. Run the installation script:
-```bash
-./install-plasma-widget.sh
-```
-
-3. Restart Plasma Shell:
-```bash
-plasmashell --replace &
-```
-
-4. Add the widget to your panel or desktop:
-   - Right-click on desktop or panel
-   - Select "Add Widgets..."
-   - Search for "To Do"
-   - Drag and drop to your preferred location
-
-### Method 2: Manual installation
-
-```bash
-kpackagetool6 --type=Plasma/Applet --install plasma-widget
-plasmashell --replace &
-```
-
-## Development
-
-### Quick reload during development
-
-After making changes to the widget:
-
-```bash
-./dev-reload.sh
-```
-
-This script will:
-- Uninstall the current version
-- Reinstall the updated widget
-- Restart Plasma Shell
-
-### Project structure
-
-```
-todo-by-thepiou/
-├── plasma-widget/
-│   ├── metadata.json              # Widget metadata
-│   └── contents/
-│       ├── ui/
-│       │   ├── main.qml          # Main UI
-│       │   └── storage.js        # Database operations
-│       └── config/
-│           └── main.xml          # Configuration schema
-├── install-plasma-widget.sh       # Installation script
-├── dev-reload.sh                  # Development reload script
-└── README.md
-```
-
-## Usage
-
-### Adding a task
-- Type your task in the input field
-- Press Enter or click the "Ajouter" button
-
-### Managing tasks
-- Click the checkbox to mark a task as complete/incomplete
-- Click the delete (×) button to remove a task
-
-### Filtering tasks
-- **Tout** - Show all tasks
-- **Actives** - Show only incomplete tasks
-- **Terminées** - Show only completed tasks
-
-## Data Storage
-
-Tasks are stored using QtQuick LocalStorage in:
-```
-~/.local/share/<app-name>/QML/OfflineStorage/
-```
-
-All widget instances (panel and desktop) share the same database, ensuring your tasks are always synchronized.
-
-## Uninstallation
-
-```bash
-kpackagetool6 --type=Plasma/Applet --remove=thepiou.plasma.todo
-plasmashell --replace &
-```
+- Projects with descriptions, collapsible subtasks, priorities (P0–P3) and progress indicators.
+- Add individual tasks or several at once. Select a project to add tasks to it; reorder projects and subtasks using the available controls.
+- Filter all, active or completed tasks.
+- Optional time estimates, start/pause controls, timer reset and removal, and an alert when the estimate runs out.
+- Export a JSON plan containing tasks, context, project descriptions and timer state.
+- Import an updated plan from a local JSON file or pasted text; preview changes before applying them.
+- A single previous-sync snapshot that can be restored from the widget.
 
 ## Requirements
 
-- KDE Plasma 6.0 or higher
-- Qt 6
-- kpackagetool6
+- KDE Plasma 6 and its QML components, including Qt Quick Local Storage, Qt Quick Dialogs and Plasma5Support.
+- `kpackagetool6` and Python 3 for installation and file import/export.
+- A working desktop notification service for timer alerts. `notify-send` is helpful when available. KDE notification settings and the window manager may affect popup visibility.
 
-## Contributing
+## Install or update
 
-Contributions are welcome! Please feel free to submit a Pull Request.
+Download or clone this repository, then open a terminal in the extracted or cloned folder:
 
-## License
+```bash
+bash install-plasma-widget.sh
+```
 
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
+No root privileges are required. The script installs a new package or upgrades an existing one without uninstalling it first. Sign out and back in if Plasma does not refresh the widget, or restart Plasma Shell after saving your work.
 
-## Author
+Right-click the desktop or panel, open **Add Widgets**, search for **TaskForge**, and add it.
 
-**miradozk**
+**Existing Todo by ThePiou users:** export your tasks before upgrading. TaskForge uses the same package identifier (`thepiou.plasma.todo`) and local database name for compatibility, so the two variants are not separate widgets.
 
-- GitHub: [@miradozk](https://github.com/miradozk)
-- Project: [todo-by-thepiou](https://github.com/miradozk/todo-by-thepiou)
+## Using TaskForge
 
+- Choose **New / edit project** from the menu to create a project, set its priority and describe its purpose. Click a folder to select it before adding a subtask.
+- Use the optional estimate field when adding tasks. Start a timer with its play control; the timer menu lets you edit, reset or remove it. Only one task timer runs at a time.
+- Use **Edit context** to describe your broader goals. This context and project descriptions travel with the JSON plan.
+
+## JSON export and sync
+
+Select **Export** to save a plan as a JSON file. The export includes a workflow explanation for a person or assistant that receives it. Keep a copy outside the repository.
+
+To apply an updated plan, choose **Sync**, select the file, review the preview and apply it. This is a **replacement workflow**, not a merge-only import: completed tasks and omitted tasks can be removed. Use **Restore last backup** to recover the most recent pre-sync snapshot. Export also preserves completed task records for reference, but the normal Sync workflow removes completed tasks.
+
+Very large plans may exceed the direct file-writing limit; the export panel then offers **Copy JSON** as a fallback. The import dialog accepts local JSON files up to 1 MiB. Timer notifications require the widget and Plasma session to be active.
+
+## Privacy
+
+Task data is stored locally using Qt Quick Local Storage. The widget does not integrate with an AI service or send plans to a server. Sharing an exported file is optional. It can contain your personal project names, descriptions and task details, so review it before sharing publicly.
+
+Never commit personal plan files or local databases.
+
+## Uninstall
+
+Export your plan first, then run:
+
+```bash
+bash uninstall-plasma-widget.sh
+```
+
+The script removes the widget package; it does not explicitly delete your local database. Retain your export before reinstalling or migrating to a different machine.
+
+## Credits and license
+
+Original project: [Todo by ThePiou](https://github.com/miradozk/todo-by-thepiou) by miradozk (Copyright © 2025 miradozk).
+
+TaskForge extends the original project under the [MIT License](LICENSE). See the license file for the original copyright notice and terms.

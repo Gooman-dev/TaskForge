@@ -7,15 +7,14 @@
             }
         ],
         "Category": "Productivity",
-        "Description": "Simple and elegant task manager for Plasma",
-        "Description[fr]": "Gestionnaire de tâches simple et élégant pour Plasma",
+        "Description": "Local-first project and task manager with timers and JSON sync",
         "EnabledByDefault": true,
         "Icon": "view-list-details",
         "Id": "thepiou.plasma.todo",
         "License": "MIT",
-        "Name": "To Do",
-        "Version": "1.0.0",
-        "Website": "https://github.com/miradozk/todo-by-thepiou"
+        "Name": "TaskForge",
+        "Version": "1.1.0",
+        "Website": "https://github.com/Gooman-dev/TaskForge"
     },
     "KPackageStructure": "Plasma/Applet",
     "X-Plasma-API-Minimum-Version": "6.0",
